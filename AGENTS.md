@@ -11,10 +11,11 @@ any conflict, the earlier document wins**:
 
 1. `docs/AGENT_BUILD_GUIDE.md` — how to read the set, build order, invariants.
 2. `docs/Section_0_Shared_Engineering_Decisions_v1.1.md` — ED-1..ED-11, highest authority.
-3. `docs/Section_0.5_Shared_Agent_Runtime_v1.1.md` — AR-1..AR-5, binding on PRD-05–12.
-4. `docs/PRD-00 … PRD-13` — build specs. Field lists, schemas, enums, thresholds are **the spec**: implement exactly, no more, no less.
-5. `docs/Full-System_Acceptance_Trial_v1.1.md` — the exit test.
-6. `docs/Phase_3_Sequence_and_Open_Items_v1.1.md` — the open-items register.
+3. `docs/Section_0.5_Shared_Agent_Runtime_v1.1.md` — AR-1..AR-5, binding on PRD-05–18.
+4. `docs/PRD-00 … PRD-18` — build specs. Field lists, schemas, enums, thresholds are **the spec**: implement exactly, no more, no less.
+5. `docs/Full-System_Acceptance_Trial_v1.1.md` — the analyst-equivalence exit test.
+6. `docs/Pacha_V1_Product_Acceptance_Extension_v1.1.md` — the PRD-14–18 productisation exit test.
+7. `docs/Phase_3_Sequence_and_Open_Items_v1.1.md` — the open-items register.
 
 ## 2. Build order (do not jump ahead)
 
@@ -29,7 +30,10 @@ any conflict, the earlier document wins**:
   remove Celery/Redis orchestration before launch. T09/T10 Cloud deployment and
   evidence remain the separate go-live gate. PACKET-21/22 still require reissue.
 - **Phase 3 after T08:** PRD-10 → PRD-11 auction-provider integration → PRD-12
-  (also gated by GP-1) → PRD-13 continuous.
+  (also gated by GP-1).
+- **Pacha V1 productisation:** PRD-14 → PRD-15 → PRD-16 → PRD-17 →
+  PRD-18. PRD-13 remains continuous throughout. External production activation
+  also requires T09/T10, managed identity, DPIA and disclosure gates.
 - Pack scaffolding (PRD-13) is built alongside Phase 1.
 
 One PR per coherent unit of work. Keep PRs reviewable.
@@ -69,6 +73,14 @@ repo are marked **[gated]**; the rest you must uphold and the reviewer checks.
 13. **Workflow-history minimisation (AR-1).** Temporal receives opaque ids,
     hashes, statuses and non-sensitive control data only — never claim
     documents, extracted claim facts, customer/bank details or other PII.
+14. **External disclosure is projection-only (PRD-14/18).** No external route
+    serialises the Canonical Claim Object or raw domain-event payload. Every
+    payload is a closed, versioned, role/disclosure-profile whitelist.
+15. **Managed external identity only (PRD-14/16/18).** Pacha builds no external
+    passwords, magic-link tokens, OTPs or session infrastructure.
+16. **Damage intelligence is evidence, not authority (PRD-17).** V1 damage
+    output cannot decide coverage, liability, fraud, write-off, reserve,
+    approval, decline, repair cost or settlement.
 
 ## 4. Conventions (ED-1/ED-2, guide §4)
 
