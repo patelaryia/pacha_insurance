@@ -134,11 +134,14 @@ async def _run_temporal_resume_and_retry() -> TemporalIntakeFixture:
                 id=str(intake_workflow_ref(trigger_ref)),
                 task_queue="pacha-test-control-v1",
             )
+            # The Activity increments its fixture counter before the Workflow
+            # applies the returned state. Query the Workflow's durable state
+            # instead of racing that in-process implementation detail.
             for _ in range(500):
-                if fixture.populate_attempts == 1:
+                state = await handle.query(IntakeWorkflow.state)
+                if state.status == "awaiting_review":
                     break
                 await asyncio.sleep(0.01)
-            state = await handle.query(IntakeWorkflow.state)
             assert state.status == "awaiting_review"
             await handle.signal(
                 IntakeWorkflow.review_resolved,
