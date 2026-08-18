@@ -2,6 +2,7 @@
 
 import importlib.util
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -142,6 +143,14 @@ def test_captured_t07_declines_then_stages_the_letter(tmp_path, monkeypatch):
         "render",
         lambda _template_id, _claim_id, _actor: rendered,
     )
+    # The nightly PostgreSQL rehearsal starts at 01:17 EAT. A human draft must
+    # still be staged outside AR-3a's send window; only its eventual release is
+    # deferred to the next window opening.
+    monkeypatch.setattr(
+        env.app.state,
+        "clock",
+        lambda: datetime(2026, 7, 19, 17, 0, tzinfo=UTC),
+    )
 
     response = packet._resolve(
         env,
@@ -160,3 +169,44 @@ def test_captured_t07_declines_then_stages_the_letter(tmp_path, monkeypatch):
     assert claim["status"] == "DECLINED"
     letter = packet._open_item(env, claim_id, type_="DRAFT_RELEASE", template_id="T-07")
     assert letter["payload"]["capability_id"] == "triage.decline_draft"
+    action_payload = letter["payload"]["action"]["payload"]
+    assert action_payload["release_due_at"] == "2026-07-20T05:00:00+00:00"
+
+    status_changes = packet._rows(
+        env.app,
+        "SELECT seq, payload FROM events WHERE claim_id = :claim_id "
+        "AND type = 'claim.status_changed' ORDER BY seq",
+        claim_id=claim_id,
+    )
+    letter_event = packet._rows(
+        env.app,
+        "SELECT events.seq FROM events JOIN review_items "
+        "ON review_items.source_event_id = events.id "
+        "WHERE review_items.id = :review_id",
+        review_id=letter["id"],
+    )[0]
+    declined = next(
+        event
+        for event in status_changes
+        if event["payload"].get("to") == "DECLINED"
+    )
+    assert declined["seq"] < letter_event["seq"]
+
+    retry = packet._resolve(
+        env,
+        decline["id"],
+        packet.OFFICER_A,
+        action="approve",
+        schema_version="DRAFT_RELEASE@1",
+        payload={"capability_id": "triage.decline_draft", "diff": packet._diff()},
+    )
+    assert retry.status_code == 409
+    packet._advance(env)
+    open_letters = [
+        item
+        for item in packet._items(env.app, claim_id=claim_id, type="DRAFT_RELEASE")
+        if item["status"] == "open"
+        and item["payload"].get("action", {}).get("payload", {}).get("template_id")
+        == "T-07"
+    ]
+    assert [item["id"] for item in open_letters] == [letter["id"]]
