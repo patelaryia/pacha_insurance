@@ -3,6 +3,10 @@ confirm_types:
   assessment.mode_confirm: MODE_CONFIRM
 exempt_capabilities:
   - intake.acknowledge
+deferred_release_capabilities:
+  # Decline release remains human at every level. The draft is created now;
+  # AR-3a defers the approved Graph release to the next send-window opening.
+  - triage.decline_draft
 transport:
   status: pending_capture
   blocked_on: open-item-1

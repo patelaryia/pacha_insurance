@@ -72,6 +72,7 @@ def load_gate_config(path: Path) -> dict[str, Any]:
         raise ValueError("agent gate config requires version 1")
     confirm_types = payload.get("confirm_types")
     exempt = payload.get("exempt_capabilities")
+    deferred_release = payload.get("deferred_release_capabilities")
     transport = payload.get("transport")
     if (
         not isinstance(confirm_types, dict)
@@ -83,6 +84,11 @@ def load_gate_config(path: Path) -> dict[str, Any]:
         )
         or not isinstance(exempt, list)
         or not all(isinstance(value, str) and value for value in exempt)
+        or not isinstance(deferred_release, list)
+        or not all(
+            isinstance(value, str) and value for value in deferred_release
+        )
+        or set(exempt) & set(deferred_release)
         or not isinstance(transport, dict)
         or transport.get("status") != "pending_capture"
     ):
@@ -90,6 +96,7 @@ def load_gate_config(path: Path) -> dict[str, Any]:
     return {
         "confirm_types": dict(confirm_types),
         "exempt_capabilities": tuple(exempt),
+        "deferred_release_capabilities": tuple(deferred_release),
         "transport": dict(transport),
     }
 
