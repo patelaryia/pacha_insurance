@@ -68,21 +68,26 @@ def _drive_checklist(env, claim_id):
     return {"sent": after - before, "state": state}
 
 
-def test_initial_request_retries_at_next_send_window(tmp_path):
+def test_initial_request_stages_once_for_next_send_window(tmp_path):
     env = P15._build(tmp_path, "initial-window-retry", model=P15._intimation_model())
     env.clock.advance_to(P15.T0 - timedelta(days=1))  # Sunday, 12:00 EAT
     claim_id = P15._to_checklist(env)
     _drive_checklist(env, claim_id)
 
-    assert P15._drafts(env.app, claim_id, "intake.doc_request") == []
+    drafts = P15._drafts(env.app, claim_id, "intake.doc_request")
+    assert len(drafts) == 1
+    assert drafts[0]["payload"]["action"]["payload"]["release_due_at"] == (
+        "2026-07-20T05:00:00+00:00"
+    )
     assert all(
-        item["state"] == "pending" and item["next_reminder_at"] is not None
+        item["state"] == "requested" and item["next_reminder_at"] is not None
         for item in P15._chase_items(env.app, claim_id).values()
     )
 
     env.clock.advance_to(P15.T0)  # Monday, 12:00 EAT
     _drive_checklist(env, claim_id)
-    assert len(P15._drafts(env.app, claim_id, "intake.doc_request")) == 1
+    monday_drafts = P15._drafts(env.app, claim_id, "intake.doc_request")
+    assert [draft["id"] for draft in monday_drafts] == [drafts[0]["id"]]
     assert all(
         item["state"] == "requested" and item["next_reminder_at"] is not None
         for item in P15._chase_items(env.app, claim_id).values()

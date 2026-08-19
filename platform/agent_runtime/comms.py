@@ -187,12 +187,12 @@ class CommunicationsService:
                 "code": "G_COMM_FAILED",
                 "review_id": review_id,
             }
-        if (
+        now = self.app.state.clock()
+        outside_window = (
             capability_id not in self.gate.config["exempt_capabilities"]
-            and not self._in_window(self.app.state.clock())
-        ):
-            return {"status": "queued_window", "code": None, "review_id": None}
-        release_due_at = self.app.state.clock()
+            and not self._in_window(now)
+        )
+        release_due_at = self.next_send_window(now) if outside_window else now
 
         payload: dict[str, Any] = {
             "template_id": template_id,
