@@ -6,6 +6,11 @@
 
 This is the exit test for the entire build, run at Mayfair once R2 scope is live.
 
+PRD-14–18 have a separate productisation gate in
+`Pacha_V1_Product_Acceptance_Extension_v1.1.md`. Both gates must pass for the
+complete Pacha V1 claim; passing this analyst-equivalence trial alone does not
+approve an external production surface or damage model.
+
 ### Structure (v1.1)
 
 **Eight-week live run: weeks 1–4 ramp, weeks 5–8 measured trial.**

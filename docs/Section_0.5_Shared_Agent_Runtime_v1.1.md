@@ -1,4 +1,4 @@
-## Section 0.5 — Shared Agent Runtime (binding on PRD-05–12)
+## Section 0.5 — Shared Agent Runtime (binding on PRD-05–18)
 
 > **Implementation approval 2026-07-24:** the CTO/owner approved Temporal on
 > technical, privacy, operations and procurement grounds. Implement T01→T10 in
@@ -14,7 +14,7 @@ sql
 ```sql
 CREATE TABLE agent_runs (
   id             TEXT PRIMARY KEY,           -- ULID = correlation_id for all child events
-  agent          TEXT NOT NULL,              -- 'intake'|'chase'|'assessment'|'pack'|'projection'
+  agent          TEXT NOT NULL,              -- 'intake'|'chase'|'assessment'|'pack'|'projection'|'damage'
   capability_id  TEXT NOT NULL,              -- FK capabilities (PRD-03)
   claim_id       TEXT,
   trigger_event  TEXT REFERENCES events(id),

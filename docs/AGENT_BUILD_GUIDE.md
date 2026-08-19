@@ -7,14 +7,15 @@ You are a coding agent building the Pacha claims platform. This guide tells you 
 Read in this order. On any conflict, the earlier document wins.
 
 1. `Section_0_Shared_Engineering_Decisions_v1.1.md` — ED-1..ED-11. **Highest authority.**
-2. `Section_0.5_Shared_Agent_Runtime_v1.1.md` — AR-1..AR-5. Binding on PRD-05–12.
-3. `PRD-00` … `PRD-13` — build specs. Field lists, schemas, enums, and thresholds in these documents are **the spec**: implement exactly what is written, no more, no less.
-4. `Full-System_Acceptance_Trial_v1.1.md` — the exit test. Every metric here must be computable from platform data you are building; if you notice a metric that your implementation cannot produce, that is a register item (§5).
-5. `Phase_3_Sequence_and_Open_Items_v1.1.md` — the open-items register. Items marked ❓ or `blocked_on_inputs`/`pending_capture` are **known, deliberate gaps**: build the slot, the status, and the visible blocked state — never invent the missing value.
-6. `architecture/ADR-001` … `ADR-004` — rationale and acceptance gates for the
+2. `Section_0.5_Shared_Agent_Runtime_v1.1.md` — AR-1..AR-5. Binding on PRD-05–18.
+3. `PRD-00` … `PRD-18` — build specs. Field lists, schemas, enums, and thresholds in these documents are **the spec**: implement exactly what is written, no more, no less.
+4. `Full-System_Acceptance_Trial_v1.1.md` — the analyst-equivalence exit test. Every metric here must be computable from platform data you are building; if you notice a metric that your implementation cannot produce, that is a register item (§5).
+5. `Pacha_V1_Product_Acceptance_Extension_v1.1.md` — the external productisation exit test for PRD-14–18.
+6. `Phase_3_Sequence_and_Open_Items_v1.1.md` — the open-items register. Items marked ❓ or `blocked_on_inputs`/`pending_capture` are **known, deliberate gaps**: build the slot, the status, and the visible blocked state — never invent the missing value.
+7. `architecture/ADR-001` … `ADR-004` — rationale and acceptance gates for the
    2026-07-24 orchestration/build-vs-buy freeze. They clarify the binding
    Section-0 decisions and do not override them.
-7. `architecture/TEMPORAL_IMPLEMENTATION_MASTER_PLAN.md` — the owner-approved
+8. `architecture/TEMPORAL_IMPLEMENTATION_MASTER_PLAN.md` — the owner-approved
    T00–T10 implementation packets. It fixes package layout, contracts, retries,
    queues, migration order and acceptance; it does not override Section 0/0.5.
 
@@ -37,7 +38,12 @@ orchestration is removed before launch. T09/T10 infrastructure and Cloud/RDS
 evidence are the separate go-live gate.
 
 **Phase 3 after T08:** PRD-10 → PRD-11 auction-provider integration → PRD-12
-(also gated by GP-1) → PRD-13 continuous.
+(also gated by GP-1).
+
+**Pacha V1 productisation:** PRD-14 → PRD-15 → PRD-16 → PRD-17 → PRD-18.
+PRD-13 remains continuous. External production activation also requires the
+relevant T09/T10 evidence plus the managed-identity, DPIA, client and disclosure
+gates named by PRD-14–18.
 
 Pack scaffolding (PRD-13 repo format, build pipeline, conformance suite) is built alongside Phase 1 — PRD-01/02 consume pack artifacts from day one.
 
@@ -61,6 +67,15 @@ Pack scaffolding (PRD-13 repo format, build pipeline, conformance suite) is buil
     ids, hashes, statuses and non-sensitive control data only. Claim facts,
     documents, customer/bank data and other PII are loaded inside Activities
     from Pacha's authorised stores and never appear in workflow payloads.
+14. **External disclosure is projection-only (PRD-14/18).** No external route
+    serialises the Canonical Claim Object or a raw event payload. Closed,
+    versioned disclosure manifests are the only boundary.
+15. **Managed external identity only (PRD-14/16/18).** Pacha builds no external
+    passwords, magic-link tokens, OTPs or session infrastructure.
+16. **Damage output has no authority (PRD-17).** It cannot decide coverage,
+    liability, fraud, write-off, reserve, approval, decline, repair cost or
+    settlement; V1 annotation launches L0 and may surface only after its
+    captured corpus gate and owner approval.
 
 ## 4. Conventions
 
@@ -95,6 +110,11 @@ The register, not the codebase, is where ambiguity goes to die.
 | RPA vendor and target reachability | keep paste-assist; no custom runner; vendor execution stays `blocked_on_inputs` | ADR-003 / open items 1–3 |
 | Auction provider, result format and committee quorum | provider integration slots only; no bidder portal or provider selection | ADR-004 / open item 9 |
 | DV channel / statutory clock | config slots, `pack config` defaults per PRD-12 | open item 10 |
+| Managed external identity provider/tenant | PRD-14/16/18 routes and grants remain production-disabled; no local credentials | open item 294 |
+| External disclosure profiles and participant list | closed manifests exist but production rows remain `pending_capture` | open item 295 |
+| Capture consent/retention/support process | versioned slots exist; production capture remains disabled | open item 296 |
+| Damage ontology/corpus/model/budget/floors | PRD-17 live annotation remains `blocked_on_inputs` and L0 | open item 297 |
+| Webhook domains/rotation/runbook values | endpoints remain `pending`; sandbox mechanics only | open item 298 |
 
 ## 7. v1.1 change log (what moved since v1.0, for reviewers)
 
@@ -121,6 +141,11 @@ The register, not the codebase, is where ambiguity goes to die.
   ledger; no bidder identity, KYC, bid transport or portal.
 - **PRD-12:** EFT exact-amount, ±5 business days, claim_no wins, EFT_MATCH item; S1 trigger includes `repair.payment_ready`; assessor/towing payment scope note.
 - **PRD-13:** items.yaml + holidays.yaml in the pack layout; sha256 signing per ED-10; pinning sole versioning authority.
+- **2026-08-03 V1 product expansion:** PRD-14 Integration Edge; PRD-15
+  Developer Platform/Sandbox; PRD-16 Guided Capture; PRD-17 Damage
+  Intelligence; PRD-18 Participant Workspaces; separate product acceptance
+  extension, with no change to the no-payment/no-bidder/no-custom-identity
+  constitution.
 - **Trial:** 8-week structure (4 ramp + 4 measured), counters accrue from ramp
   day 1, legacy stub import, re-key metric restated (≤1 paste-assist / 0 for an
   accepted vendor-executed operation), first-pass approval ≥95% with
