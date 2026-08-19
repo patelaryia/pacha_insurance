@@ -192,12 +192,6 @@ class CommunicationsService:
             capability_id not in self.gate.config["exempt_capabilities"]
             and not self._in_window(now)
         )
-        if (
-            outside_window
-            and capability_id
-            not in self.gate.config["deferred_release_capabilities"]
-        ):
-            return {"status": "queued_window", "code": None, "review_id": None}
         release_due_at = self.next_send_window(now) if outside_window else now
 
         payload: dict[str, Any] = {

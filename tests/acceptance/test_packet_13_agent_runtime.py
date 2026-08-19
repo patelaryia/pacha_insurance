@@ -495,7 +495,16 @@ def test_send_window_decision_sunday(tmp_path):
         capability_id="intake.doc_request",
         actor=AGENT,
     )
-    assert queued["status"] == "queued_window"
+    assert queued["status"] == "staged"
+    _drain(app)
+    queued_draft = next(
+        item
+        for item in _items(app, type="DRAFT_RELEASE", claim_id=claim_id)
+        if item["payload"]["review_id"] == queued["review_id"]
+    )
+    assert queued_draft["payload"]["action"]["payload"]["release_due_at"] == (
+        "2026-07-20T05:00:00+00:00"
+    )
 
     exempt = runtime.comms.send(
         template_id="T-06a",
